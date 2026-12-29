@@ -1,0 +1,14 @@
+{
+	"appId": "app.together",
+	"appName": "Together",
+	"webDir": "dist",
+	"server": {
+		"androidScheme": "https"
+	},
+	"plugins": {
+		"SplashScreen": {
+			"launchShowDuration": 800,
+			"backgroundColor": "#080B12"
+		}
+	}
+}
