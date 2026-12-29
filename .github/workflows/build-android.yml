@@ -38,16 +38,16 @@ jobs:
       - name: Build web app
         run: |
           if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_ANON_KEY" ]; then
-            echo "::error::Configure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY as repository Actions secrets."
+            echo "::error::Configure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY as repository variables or secrets."
             exit 1
           fi
           npm ci
           npm run build
           npx cap sync android
         env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-          VITE_VAPID_PUBLIC_KEY: ${{ secrets.VITE_VAPID_PUBLIC_KEY }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || vars.VITE_SUPABASE_ANON_KEY }}
+          VITE_VAPID_PUBLIC_KEY: ${{ secrets.VITE_VAPID_PUBLIC_KEY || vars.VITE_VAPID_PUBLIC_KEY }}
 
       - name: Build debug APK
         run: cd android && bash gradlew assembleDebug
