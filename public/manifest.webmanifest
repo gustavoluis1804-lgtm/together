@@ -1,0 +1,15 @@
+{
+  "name": "Together",
+  "short_name": "Together",
+  "description": "Planejem tudo. Vivam juntos. — Viagens, passeios, despesas e memórias para casais.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080B12",
+  "theme_color": "#080B12",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
