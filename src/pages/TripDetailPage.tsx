@@ -15,7 +15,7 @@ export default function TripDetailPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const { db, toast } = useApp()
-  const { rows: trips } = useTable('trips')
+  const { rows: trips, refresh: refreshTrips } = useTable('trips')
   const { rows: outings } = useTable('outings')
   const { rows: expenses } = useTable('expenses')
   const [editOpen, setEditOpen] = useState(false)
@@ -175,7 +175,7 @@ export default function TripDetailPage() {
         )}
       </div>
 
-      <TripFormModal open={editOpen} onClose={() => setEditOpen(false)} initial={trip} onSaved={() => undefined} />
+      <TripFormModal open={editOpen} onClose={() => setEditOpen(false)} initial={trip} onSaved={refreshTrips} />
       <ConfirmDialog
         open={confirmDel}
         title="Excluir viagem"

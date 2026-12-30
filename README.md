@@ -92,16 +92,15 @@ O PWA (`manifest.webmanifest` + `public/sw.js`) já permite instalar o app pelo 
 
 ## 8) Gerar APK pelo GitHub Actions
 
-1. Faça push deste projeto para um repositório no GitHub.
-2. Em **Settings → Secrets and variables → Actions**, crie:
-   - `VITE_SUPABASE_URL`
-   - `VITE_SUPABASE_ANON_KEY`
-   - opcionalmente `VITE_VAPID_PUBLIC_KEY`
-3. Execute o workflow **Build Android APK** em **Actions**.
-4. Baixe o APK em **Artifacts**.
-
-O workflow usa o build web, sincroniza o Capacitor e gera `app-debug.apk`.
-Não coloque a `service_role` nem chaves privadas nos Secrets do frontend.
+O workflow **Build Android APK** pode ser executado em **Actions → Run workflow**.
+Configure `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` em **Settings → Secrets and
+variables → Actions → Repository variables** ou **Repository secrets**; o workflow
+falha se essas variáveis estiverem ausentes, para evitar gerar por engano um APK em
+modo de demonstração. São valores públicos de cliente; mantenha RLS ativa e nunca
+use a chave `service_role`.
+Ele compila o app web, sincroniza o Capacitor e publica `app-debug.apk` como artefato
+`together-debug-apk` por 7 dias. Nunca configure `service_role` ou chaves privadas
+nos Secrets do frontend.
 
 ## 9) Mapas e clima (sem chaves)
 

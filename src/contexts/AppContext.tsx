@@ -478,25 +478,27 @@ type TableRowMap = {
 export function useTable<K extends TableName>(
   table: K,
   filter?: Record<string, unknown>
-): { rows: TableRowMap[K][]; loading: boolean; refresh: () => Promise<void> }
+): { rows: TableRowMap[K][]; loading: boolean; error: string | null; refresh: () => Promise<void> }
 export function useTable<T extends Row>(
   table: TableName,
   filter?: Record<string, unknown>
-): { rows: T[]; loading: boolean; refresh: () => Promise<void> }
+): { rows: T[]; loading: boolean; error: string | null; refresh: () => Promise<void> }
 export function useTable(table: TableName, filter?: Record<string, unknown>) {
   const { db, adapter, user, couple } = useApp()
   const [rows, setRows] = useState<Row[]>([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const filterJson = filter ? JSON.stringify(filter) : ''
   const refreshRef = useRef<(() => Promise<void>) | null>(null)
 
   const refresh = useCallback(async () => {
+    setError(null)
     try {
       const f = filterJson ? (JSON.parse(filterJson) as Record<string, unknown>) : undefined
       const data = await db.list(table, f ? { filter: f } : undefined)
       setRows(data as Row[])
-    } catch {
-      setRows([])
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Não foi possível carregar os dados.')
     } finally {
       setLoading(false)
     }
@@ -511,7 +513,7 @@ export function useTable(table: TableName, filter?: Record<string, unknown>) {
     return unsub
   }, [adapter, refresh, user?.id, couple?.id])
 
-  return { rows, loading, refresh }
+  return { rows, loading, error, refresh }
 }
 
 /** Relógio compartilhado para contagens regressivas (atualiza a cada segundo). */
