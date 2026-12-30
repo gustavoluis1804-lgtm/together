@@ -51,7 +51,7 @@ export function TripFormModal({
   open: boolean
   onClose: () => void
   initial: Trip | null
-  onSaved: () => void
+  onSaved: () => void | Promise<void>
 }) {
   const { db, toast, partner } = useApp()
   const [form, setForm] = useState<FormState>(emptyForm())
@@ -93,9 +93,15 @@ export function TripFormModal({
       } else {
         await db.insert('trips', payload)
         toast('Viagem criada. Boa preparação!')
-        if (partner) await db.notifyPartner('trip', 'Nova viagem planejada', `“${form.name.trim()}” entrou no roteiro de vocês.`, '/viagens')
+        if (partner) {
+          try {
+            await db.notifyPartner('trip', 'Nova viagem planejada', `“${form.name.trim()}” entrou no roteiro de vocês.`, '/viagens')
+          } catch {
+            toast('Viagem salva, mas não foi possível notificar seu parceiro.', 'info')
+          }
+        }
       }
-      onSaved()
+      await onSaved()
       onClose()
     } catch (e) {
       toast(e instanceof Error ? e.message : 'Não foi possível salvar.', 'error')
@@ -154,7 +160,7 @@ export function TripFormModal({
 export default function TripsPage() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
-  const { rows: trips, loading } = useTable('trips')
+  const { rows: trips, loading, error, refresh } = useTable('trips')
   const { rows: outings } = useTable('outings')
   const { rows: expenses } = useTable('expenses')
   const [modalOpen, setModalOpen] = useState(false)
@@ -229,7 +235,12 @@ export default function TripsPage() {
         ))}
       </div>
 
-      {loading ? (
+      {error ? (
+        <div role="alert" className="rounded-2xl border border-danger/30 bg-danger/10 p-4 text-sm text-red-200">
+          <p>Não foi possível carregar as viagens: {error}</p>
+          <button onClick={() => void refresh()} className={cn(btnVariant('ghost'), 'mt-2')}>Tentar novamente</button>
+        </div>
+      ) : loading ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {[0, 1, 2].map((i) => <div key={i} className="skeleton h-[340px] rounded-[30px]" />)}
         </div>
@@ -312,7 +323,7 @@ export default function TripsPage() {
         </div>
       )}
 
-      <TripFormModal open={modalOpen} onClose={() => setModalOpen(false)} initial={null} onSaved={() => undefined} />
+      <TripFormModal open={modalOpen} onClose={() => setModalOpen(false)} initial={null} onSaved={refresh} />
     </div>
   )
 }
